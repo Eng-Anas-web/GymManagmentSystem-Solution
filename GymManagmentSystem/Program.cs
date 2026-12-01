@@ -1,7 +1,11 @@
+using GymManagement.Profiles;
 using GymManagmentSystem.Context;
 using GymManagmentSystem.Repositories.Classes;
 using GymManagmentSystem.Repositories.InterFaces;
+using GymManagmentSystem.Services.Classces;
+using GymManagmentSystem.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Policy;
 
 namespace GymManagmentSystem
 {
@@ -23,6 +27,13 @@ namespace GymManagmentSystem
 
             builder.Services.AddScoped<IPlanRepository, PlanRepositories>();
             builder.Services.AddScoped<IMemberShips , MemberShipRepository>();
+            builder.Services.AddScoped<IPlainService, PlainService>();
+            builder.Services.AddScoped<IMemberShipsRepository, MemberShipsRepository>();
+            builder.Services.AddScoped<IMemberShipsService , MemberShipsService>();
+            builder.Services.AddAutoMapper(opt =>
+            {
+                opt.AddProfile(new MappingProfile());
+            });
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

@@ -1,70 +1,48 @@
-﻿using GymManagmentSystem.Context;
-using GymManagmentSystem.Entities;
-using GymManagmentSystem.Repositories.Classes;
-using GymManagmentSystem.Repositories.InterFaces;
+﻿using GymManagmentSystem.ModelView;
+using GymManagmentSystem.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualBasic;
 
 namespace GymManagmentSystem.Controllers
 {
     public class PlainController : Controller
     {
-        private IPlanRepository _planRepository;
-        private readonly IMemberShips _memberShips;
+        private readonly IPlainService _plainService;
 
-        public PlainController(IPlanRepository planRepository , IMemberShips memberShips)
+        public PlainController(IPlainService plainService)
         {
-            _planRepository = planRepository;
-            _memberShips = memberShips;
+           _plainService = plainService;
         }
         public async Task<IActionResult> Index()
         {
-            var Plans = await _planRepository.GetAllAsync();
-            return View(Plans);
+            var PlainsModel = await _plainService.GetAllPlainAsync();
+            
+            return View(PlainsModel);
         }
 
         [HttpGet]
         public async Task<ActionResult> Edit(int id , CancellationToken ct )
         {
-            var plan = await _planRepository.GetPlainById( id );  
-            if(plan is null || !plan.IsActive)
+            var plan = await _plainService.GetPlainViewModelAsync(id);  
+            if(plan is null)
             {
                 TempData["ErrorMessage"] = "This Plain Cant Edit";
                 return RedirectToAction(nameof(Index));
             }
-            var hasMemberShipAsync = await _memberShips.AnyAsync(m => m.PlainId == id && m.EndDate > DateTime.Now, ct);
-                if (hasMemberShipAsync)
-            {
-                TempData["ErrorMessage"] = "This Plain has MemberShup";
-                return RedirectToAction(nameof(Index));
-            }
+            
 
                 return View(plan);
         }
 
         [HttpPost]
-        public async Task<ActionResult> Edit([FromRoute] int id , Plain updateModel , CancellationToken ct)
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> Edit([FromRoute] int id , UpdateModel updateModel , CancellationToken ct)
         {
             if (!ModelState.IsValid) return View(updateModel);
-            var plan = await _planRepository.GetPlainById(id);
-            if (plan is null || !plan.IsActive)
-            {
-                TempData["ErrorMessage"] = "This Plain Cant Edit";
-                return RedirectToAction(nameof(Index));
-            }
-            var hasMemberShipAsync = await _memberShips.AnyAsync(m => m.PlainId == id && m.EndDate > DateTime.Now, ct);
-            if (hasMemberShipAsync)
-            {
-                TempData["ErrorMessage"] = "This Plain has MemberShup";
-                return RedirectToAction(nameof(Index));
-            }
 
-            plan.Price = updateModel.Price;
-            plan.DurationDays = updateModel.DurationDays;
-            plan.Description = updateModel.Description;
 
-            var result = await _planRepository.UpdateAsync(ct);
-            if(result == 0)
+            var result = await _plainService.UpdatePlainAsync(id , updateModel , ct);
+            if(!result)
             {
                 TempData["ErrorMessage"] = "This Plain has MemberShup";
                 return RedirectToAction(nameof(Index));
@@ -73,6 +51,25 @@ namespace GymManagmentSystem.Controllers
             TempData["SuccessMessage"] = "Plan Update Successfully!.";
 
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> ToggleStatus(int id , CancellationToken ct)
+        {
+            var result = await _plainService.ToggleActivationAsync(id , ct);
+
+            if (result)
+            {
+                TempData["SuccessMessage"] = "Plan Status Change";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "Faild to Change Plan Status";
+            }
+
+            return RedirectToAction(nameof(Index));
+            
         }
     }
 }
