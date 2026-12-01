@@ -26,7 +26,7 @@ namespace GymManagmentSystem.Repositories.Classes
 
         public async Task<IEnumerable<Members>> GetAllAsync(CancellationToken ct)
         {
-            return await _dbContext.Members.AsNoTracking(ct);
+            return await _dbContext.Members.AsNoTracking().ToListAsync(ct);
         }
 
         public async Task<Members?> GetMemberWithCurrentOrUpcomingMemberShipsAsync(int memberId, DateTime now, CancellationToken ct)

@@ -15,22 +15,20 @@ namespace GymManagmentSystem.Controllers
         }
         public async Task<IActionResult> Index(CancellationToken ct) {
 
-            var members = await _memberService.GetAllMembersAsync(ct);
+            var members = await _memberShipsService.GetAllAsync(ct);
             return View(members);
         }
 
         public async Task<IActionResult> Details(int id, CancellationToken ct) {
 
-            memberService.GetMemberDetailsAsync(id, ct);
+            var member = await _memberShipsService.GetMemberDatilsAsync(id , ct);
 
-            var member = await
-        
-if (member is null)
+           if (member is null)
 
-                TempData["ErrorMessage"] = "Member not found";
+             TempData["ErrorMessage"] = "Member not found";
             RedirectToAction(nameof(Index));
 
-            View(member);
+            return View(member);
         }
     }
 }

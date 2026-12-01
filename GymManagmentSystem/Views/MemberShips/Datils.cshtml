@@ -1,4 +1,4 @@
-﻿@model MemberDetailsViewModel
+﻿@model MemberDatilsViewModel
 @{
     ViewData["Title"] = $"{Model.Name} Details";
 }
@@ -7,16 +7,16 @@
         <img class="avatar avatar-lg" src="~/images/default-avatar.png" />
         <div>
             <h2>@Model.Name</h2>
-            @if (Model.MembershipStatus is not null)
+            @if (Model.MemberShipStatus is not null)
             {
 
-                var css = Model.MembershipStatus switch
+                var css = Model.MemberShipStatus switch
                 {
                     "Active" => "badge-ok",
                     "Upcoming" => "badge-info",
                     _ => "badge-mute"
                 };
-                <span class="badge-r @css">@Model.MembershipStatus</span>
+                <span class="badge-r @css">@Model.MemberShipStatus</span>
             }
             else
             {
@@ -42,14 +42,14 @@
         </div>
     </div>
 
-    @if (Model.PlanName is not null)
+    @if (Model.PlainName is not null)
     {
         <div class="panel-dark">
             <h3>Current membership</h3>
-            <div class="big">@Model.PlanName</div>
-            <div class="row-kv"><span>Status</span><span>@Model.MembershipStatus</span></div>
-            <div class="row-kv"><span>Starts</span><span>@Model.MembershipStartDate</span></div>
-            <div class="row-kv"><span>Ends</span><span>@Model.MembershipEndDate</span></div>
+            <div class="big">@Model.Name</div>
+            <div class="row-kv"><span>Status</span><span>@Model.MemberShipStatus</span></div>
+            <div class="row-kv"><span>Starts</span><span>@Model.MemberShipStartDate</span></div>
+            <div class="row-kv"><span>Ends</span><span>@Model.MemberShipEndDate</span></div>
         </div>
     }
     else

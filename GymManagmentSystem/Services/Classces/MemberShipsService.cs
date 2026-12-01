@@ -19,7 +19,7 @@ namespace GymManagmentSystem.Services.Classces
 
         public async Task<IEnumerable<MemberViewModel>> GetAllAsync(CancellationToken ct = default)
         {
-            var member = await _memberShipsService.GetAllAsync(ct);
+            var member = await _memberShipsRepository.GetAllAsync(ct);
             var viewModels = _mapper.Map<IEnumerable<MemberViewModel>>(member);
             return viewModels;
         }
@@ -27,13 +27,14 @@ namespace GymManagmentSystem.Services.Classces
         public async Task<MemberDatilsViewModel?> GetMemberDatilsAsync(int meberId, CancellationToken ct = default)
         {
             var now = DateTime.UtcNow;
-            var member = await _memberShipsRepository.GetMemberWithCurrentOrUpcomingMemberShipsAsync(memberId, now, ct);
+            var member = await _memberShipsRepository.GetMemberWithCurrentOrUpcomingMemberShipsAsync(meberId, now, ct);
             if (member is null) return null;
             var viewModel = _mapper.Map<MemberDatilsViewModel>(member);
-            var membership = member.MemberSubscriptions.FirstOrDefault();
+            var membership = member.GetMemberShips.FirstOrDefault();
 
             if (membership is not null)
-                viewModel.MembershipStatus = membership.Status();
+                 viewModel.MemberShipStatus = membership.Status;
+            return viewModel;
         }
     }
 }

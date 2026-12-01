@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using AutoMapper.Execution;
-using GymManagement.Entities;
-using GymManagement.ViewModels.Members;
+using GymManagmentSystem.Entities;
 using GymManagmentSystem.ModelView;
 
 namespace GymManagement.Profiles
@@ -15,31 +14,31 @@ namespace GymManagement.Profiles
 
         private void MapMember()
         {
-            CreateMap<Member, MemberViewModel>()
+            CreateMap<Members, MemberViewModel>()
                 .ForMember(dest => dest.Gender, opt => opt.MapFrom(src => src.Gender.ToString()));
 
-            CreateMap<Member, MemberDetailsViewModel>()
+            CreateMap<Members, MemberDatilsViewModel>()
                 .ForMember(dest => dest.Address, opt => opt.MapFrom(src =>
                     src.Address == null
                         ? string.Empty
                         : $"{src.Address.BuildingNumber} - {src.Address.Street} - {src.Address.City}"))
-                .ForMember(d => d.PlanName, opt => opt.MapFrom(s =>
-                    s.MemberSubscriptions
+                .ForMember(d => d.PlainName, opt => opt.MapFrom(s =>
+                    s.GetMemberShips
                         .OrderByDescending(ms => ms.StartDate)
                         .Select(ms => ms.Plain.Name)
                         .FirstOrDefault()))
-                .ForMember(d => d.MembershipStartDate, opt => opt.MapFrom(s =>
-                    s.MemberSubscriptions
+                .ForMember(d => d.MemberShipStartDate, opt => opt.MapFrom(s =>
+                    s.GetMemberShips
                         .OrderByDescending(ms => ms.StartDate)
                         .Select(ms => ms.StartDate)
                         .FirstOrDefault()))
-                .ForMember(d => d.MembershipEndDate, opt => opt.MapFrom(s =>
-                    s.MemberSubscriptions
+                .ForMember(d => d.MemberShipEndDate, opt => opt.MapFrom(s =>
+                    s.GetMemberShips
                         .OrderByDescending(ms => ms.StartDate)
                         .Select(ms => ms.EndDate)
                         .FirstOrDefault()))
                 
-                .ForMember(d => d.MembershipStatus, opt => opt.Ignore());
+                .ForMember(d => d.MemberShipStatus, opt => opt.Ignore());
         }
     }
 }
