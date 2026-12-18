@@ -21,5 +21,7 @@ namespace GymManagmentSystem.Repositories.Classes
             if(predicate is not null) query = query.Where(predicate);
             return await query.OrderBy(m => m.StartDate).ToListAsync(ct);
         }
+
+     
     }
 }

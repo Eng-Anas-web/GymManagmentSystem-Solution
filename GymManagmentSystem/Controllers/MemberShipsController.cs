@@ -104,5 +104,6 @@ namespace GymManagmentSystem.Controllers
             
             return RedirectToAction(nameof(Index));
         }
+
     }
 }

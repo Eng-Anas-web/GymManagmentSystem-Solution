@@ -13,13 +13,17 @@ namespace GymManagmentSystem.Services.Classces
         private readonly IMemberShipsRepository _memberShipsRepository;
         private readonly IMapper _mapper;
         private readonly IMemberShips _memberShips;
+        private readonly IAttahmentService _attahmentService;
 
-        public MemberShipsService(IMemberShipsRepository memberShipsRepository , IMapper mapper , IMemberShips memberShips)
+        public MemberShipsService(IMemberShipsRepository memberShipsRepository , IMapper mapper , IMemberShips memberShips , IAttahmentService attahmentService)
         {
             _memberShipsRepository = memberShipsRepository;
            _mapper = mapper;
             _memberShips = memberShips;
+            _attahmentService = attahmentService;
         }
+
+        private const string photoFolder = "MemberPicture";
 
         public async Task<bool> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default)
         {
@@ -28,7 +32,13 @@ namespace GymManagmentSystem.Services.Classces
             if(await _memberShipsRepository.AnyAsync(m => m.Email == model.Email)) return false;
             if (await _memberShipsRepository.AnyAsync(m => m.Phone == model.Phone)) return false;
 
-            var member = _mapper.Map<Members>(model);
+            await using var photoStream = model.PhotoFile.OpenReadStream();
+            var photo = await _attahmentService.UploadAsync(photoStream, model.PhotoFile.FileName, photoFolder, ct);
+                if (string.IsNullOrEmpty(photo))
+                return false;
+            var member = _mapper.Map<Entities.Members>(model);
+            member.Photo = photo;
+
             var result = await _memberShipsRepository.AddSync(member , ct) > 0;
             return result;
         }
@@ -39,7 +49,12 @@ namespace GymManagmentSystem.Services.Classces
             if(member is null) return false;
             var now = DateTime.Now;
             if(await _memberShips.AnyAsync(m => m.MembersId == memberId && m.EndDate > now , ct)) return false;
-            return await _memberShipsRepository.DeleteAsync(member, ct) > 0;
+            var result =  await _memberShipsRepository.DeleteAsync(member, ct) > 0;
+            if(result && member.Photo is not null)
+            {
+                _attahmentService.Delete(member.Photo, photoFolder);
+            }
+            return result;
 
         }
 

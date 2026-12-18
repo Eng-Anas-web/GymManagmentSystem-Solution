@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using AutoMapper.Execution;
 using GymManagmentSystem.Entities;
 using GymManagmentSystem.ModelView;
 
@@ -91,6 +92,8 @@ namespace GymManagmentSystem.Profiles
             CreateMap<MemberShip, MemberShipViewModel>()
                 .ForMember(dest => dest.MemberName, opt => opt.MapFrom(src => src.Member.Name))
                 .ForMember(dest => dest.PlainName, opt => opt.MapFrom(src => src.Plain.Name));
+            CreateMap<Members, MemberSelectListViewModel>();
+            CreateMap<Plain, PlanSelectListViewModel>();
         }
 
         //function Sessions
