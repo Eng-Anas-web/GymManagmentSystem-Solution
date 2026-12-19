@@ -1,10 +1,12 @@
 ﻿using GymManagmentSystem.ModelView;
 using GymManagmentSystem.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualBasic;
 
 namespace GymManagmentSystem.Controllers
 {
+    [Authorize]
     public class PlainController : Controller
     {
         private readonly IPlainService _plainService;
@@ -21,6 +23,7 @@ namespace GymManagmentSystem.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles ="admin")]
         public async Task<ActionResult> Edit(int id , CancellationToken ct )
         {
             var plan = await _plainService.GetPlainViewModelAsync(id);  

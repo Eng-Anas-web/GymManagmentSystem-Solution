@@ -1,9 +1,12 @@
 using GymManagmentSystem.Context;
+using GymManagmentSystem.Entities.Identity;
+using GymManagmentSystem.MailHelper;
 using GymManagmentSystem.Profiles;
 using GymManagmentSystem.Repositories.Classes;
 using GymManagmentSystem.Repositories.InterFaces;
 using GymManagmentSystem.Services.Classces;
 using GymManagmentSystem.Services.Interfaces;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Policy;
 
@@ -36,7 +39,65 @@ namespace GymManagmentSystem
             builder.Services.AddScoped<IMemberShipService, MemberShipService>();
             builder.Services.AddScoped<ISessionService, SessionService>();
             builder.Services.AddScoped<IAttahmentService, AtthementService>();
+            builder.Services.AddScoped<IAnlayticsService, AnlayticsService>();
+            builder.Services.AddScoped<IMailService , MailService>();
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
+            #region Identity
+            #region Code Explanation
+
+            /// AddIdentity<ApplicationsUser, IdentityRole>()
+            /// => تسجيل نظام ASP.NET Core Identity داخل التطبيق.
+            /// ApplicationsUser: نوع المستخدم المخصص الذي أنشأناه.
+            /// IdentityRole: النوع المسؤول عن إدارة الأدوار (Roles).
+
+            /// option.User.RequireUniqueEmail = true
+            /// => التأكد من أن كل مستخدم يكون له Email مختلف عن باقي المستخدمين.
+
+            /// option.Password.RequiredLength = 6
+            /// => تحديد أقل طول مسموح به لكلمة المرور وهو 6 أحرف.
+
+            /// option.Lockout.MaxFailedAccessAttempts = 5
+            /// => تحديد الحد الأقصى لمحاولات تسجيل الدخول الفاشلة قبل تطبيق الحظر.
+            /// ملاحظة: يجب تفعيل Lockout في عملية تسجيل الدخول حتى يعمل الحظر.
+
+            /// option.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5)
+            /// => تحديد مدة الحظر الافتراضية بخمس دقائق.
+
+            /// AddEntityFrameworkStores<GymDbContext>()
+            /// => تحديد أن Identity سيستخدم Entity Framework Core للتعامل مع قاعدة البيانات.
+            /// وتُخزَّن بيانات المستخدمين والأدوار داخل قاعدة البيانات المرتبطة بـ GymDbContext.
+
+            /// AddDefaultTokenProviders()
+            /// => تسجيل مزودي إنشاء والتحقق من الـ Tokens الافتراضية الخاصة بـ Identity.
+            /// تُستخدم في عمليات مثل:
+            /// 1. تأكيد البريد الإلكتروني (Email Confirmation).
+            /// 2. إعادة تعيين كلمة المرور (Password Reset).
+            /// 3. تغيير البريد الإلكتروني والتحقق منه.
+            /// 4. التحقق من بعض العمليات الحساسة.
+
+            #endregion
+
+            builder.Services.AddIdentity<ApplicationsUser, IdentityRole>(option =>
+            {
+                option.User.RequireUniqueEmail = true;
+                option.Password.RequireNonAlphanumeric = false;
+                option.Password.RequiredLength = 6;
+                option.Lockout.MaxFailedAccessAttempts = 5;
+                option.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+            }).AddEntityFrameworkStores<GymDbContext>().AddDefaultTokenProviders();
+            #endregion
+
+            builder.Services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(2));
+            builder.Services.ConfigureApplicationCookie(option =>
+            {
+                option.LoginPath = "/Account/Login";
+                option.AccessDeniedPath = "/Account/AccessDenied";
+            });
+
+            ////Read setting???
+            builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));        
+
             builder.Services.AddAutoMapper(opt =>
             {
                 opt.AddProfile(new MappingProfile());
@@ -56,6 +117,7 @@ namespace GymManagmentSystem
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();
